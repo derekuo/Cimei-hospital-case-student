@@ -1,0 +1,2390 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>奇美醫院個案研討 - 學生版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0f4c81',
+                        secondary: '#2d7dd2',
+                        accent: '#11998e',
+                        hospital: '#0a8270',
+                        warm: '#f093fb',
+                        gold: '#f5af19',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Noto+Serif+TC:wght@400;700&display=swap');
+        
+        body { 
+            font-family: 'Noto Sans TC', sans-serif; 
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+        }
+        
+        .gradient-header {
+            background: linear-gradient(135deg, #0f4c81 0%, #11998e 50%, #38ef7d 100%);
+        }
+        
+        .gradient-nav {
+            background: linear-gradient(180deg, #0f4c81 0%, #1a5a8a 50%, #0a8270 100%);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .section-card { 
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .section-card:hover { 
+            transform: translateY(-4px); 
+            box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+            border-color: rgba(15, 76, 129, 0.2);
+        }
+        
+        textarea, input[type="text"].answer-input {
+            transition: all 0.3s ease;
+        }
+        
+        textarea:focus, input[type="text"].answer-input:focus { 
+            outline: none; 
+            border-color: #2d7dd2; 
+            box-shadow: 0 0 0 4px rgba(45, 125, 210, 0.15);
+            background: #fafbff;
+        }
+        
+        .progress-bar { 
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(90deg, #38ef7d 0%, #11998e 100%);
+        }
+        
+        .fade-in { 
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(20px); } 
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .nav-item { 
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-item:hover { 
+            background: rgba(255,255,255,0.15);
+            padding-left: 1rem;
+        }
+        
+        .nav-item.active { 
+            background: rgba(255,255,255,0.2);
+            border-left: 3px solid #38ef7d;
+            padding-left: 1rem;
+        }
+        
+        .hint-toggle {
+            transition: all 0.3s ease;
+        }
+        
+        .hint-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, padding 0.3s ease, opacity 0.3s ease;
+            opacity: 0;
+        }
+        
+        .hint-content.open {
+            max-height: 5000px;
+            opacity: 1;
+        }
+
+        .reference-answer-content > div {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .comparison-table {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .table-header-left {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .table-header-right {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .quote-box {
+            position: relative;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+        
+        .quote-box::before {
+            content: '"';
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            font-size: 80px;
+            color: rgba(0,0,0,0.1);
+            font-family: Georgia, serif;
+        }
+        
+        .icon-bounce {
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .shimmer {
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .info-card {
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+            border-left: 5px solid #00acc1;
+        }
+
+        .bg-card {
+            background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
+            border-left: 5px solid #ffa000;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border-left: 5px solid #43a047;
+        }
+
+        .answer-card {
+            background: linear-gradient(135deg, #ede7f6 0%, #d1c4e9 100%);
+            border-left: 5px solid #7e57c2;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(15, 76, 129, 0.5);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(15, 76, 129, 0.7);
+        }
+
+        .comparison-full-table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .comparison-full-table th,
+        .comparison-full-table td {
+            border: 1px solid #e2e8f0;
+        }
+
+        .comparison-full-table th:first-child,
+        .comparison-full-table td:first-child {
+            border-left: none;
+        }
+
+        .comparison-full-table th:last-child,
+        .comparison-full-table td:last-child {
+            border-right: none;
+        }
+
+        .step-card {
+            transition: all 0.3s ease;
+        }
+
+        .step-card:hover {
+            transform: scale(1.02);
+        }
+
+        .problem-icon {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 24px;
+        }
+
+        .strategy-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .strategy-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .strategy-a::before {
+            background: linear-gradient(90deg, #f093fb, #f5576c);
+        }
+
+        .strategy-b::before {
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+        }
+
+        .scenario-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .status-item {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .data-highlight-card {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .field-research-card {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .one-click-card {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        .employee-first-card {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .pattern-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .change-mgmt-card {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+        }
+
+        .turning-point-card {
+            background: linear-gradient(135deg, #a8e6cf 0%, #dcedc1 100%);
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .scroll-smooth {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div id="root"></div>
+    
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // 討論區塊資料
+        const sections = [
+            {
+                id: 'intro',
+                title: '個案簡介',
+                icon: '🏥',
+                type: 'info',
+                content: `奇美醫院是台南地區知名的非營利綜合醫療機構，擁有雲嘉南三大院區，總計2,538床，員工近7,000人。秉持奇美集團創辦人許文龍先生「回饋鄉里」的理念，醫院長期致力於提供南部民眾高品質醫療服務。
+
+2019年，奇美醫院成立「大數據暨人工智慧中心」，成功開發32套AI臨床應用工具，包括敗血症預警、肺炎再住院預測等系統，準確率高達9成，屢獲國內外獎項。然而，這些看似成功的AI系統卻面臨一個尷尬現實：使用率極低，某些AI預測模型月使用量不到50人次 (AI 1.0)。
+
+2022年底，新任院長林宏榮委託心臟科醫師廖家德參與生成式AI專案。廖家德深入調查後發現關鍵問題：醫院追求AI模型的準確度，但臨床人員真正需要的是能減輕工作負擔的實用工具。當他詢問護理師最希望AI能解決什麼問題時，得到一個令人深思的回答：「一鍵下班」。
+
+這句話揭露了護理人員工作負荷過重的現實。廖家德花兩天時間跟隨護理師工作，發現文書作業占工作時間1/3，而現有AI系統只提供預警，不提供可執行的解決方案。基於這個洞察，他提出革命性轉換：從「以病人為中心」轉向「以員工為中心」，從「疾病預測」轉向「工作流程優化」。
+
+經過六個月努力，系統使用率突破20,000人次/月，工作效率提升6倍。這個轉型成功展現了重要管理洞察：真正的智慧醫療不是讓技術更聰明，而是讓醫護人員的工作更有意義、更有尊嚴。`
+            },
+            {
+                id: 'warmup',
+                title: '暖身討論：數位轉型經驗',
+                icon: '💬',
+                type: 'discussion',
+                questions: [
+                    {
+                        id: 'q1_1',
+                        question: '請問貴公司目前正在推動數位轉型嗎？或是最近一年內導入過新的資訊系統（ERP, CRM等）？',
+                        placeholder: '請描述您公司的數位轉型現況...'
+                    },
+                    {
+                        id: 'q1_2',
+                        question: '導入新系統的使用率有達到預期嗎？實際使用率大概多少？',
+                        placeholder: '請分享實際使用率與預期的差距...',
+                        referenceAnswer: `【預期學員回答範例】
+
+製造業：「我們去年導入了ERP系統，原本預期使用率應該是100%，因為這是強制的。但實際上很多同仁還是用Excel在做，只是最後才把數據輸入系統應付檢查。真實使用率我估計只有40%左右。」
+
+服務業：「我們導入了CRM系統，但業務部門一直抱怨難用，說比原本的方法更花時間。現在使用率大概只有30%，而且都是被動輸入，不是主動使用。」
+
+金融業：「我們的數位帳戶推廣了一年，但客戶還是習慣到分行辦理。APP的活躍用戶不到預期的一半。」
+
+少數成功案例：「我們還算順利，使用率有達到70%以上。」`
+                    }
+                ]
+            },
+            {
+                id: 'problem_discovery',
+                title: 'AI 1.0失敗原因探索',
+                icon: '🔍',
+                type: 'discussion',
+                backgroundType: 'ai_failure',
+                backgroundData: {
+                    title: '當林宏榮院長在2022年底接任後，發現AI 1.0的問題',
+                    stats: [
+                        { icon: '🤖', label: 'AI工具數量', value: '32套', desc: '臨床應用工具' },
+                        { icon: '🎯', label: '準確率', value: '90%', desc: '模型預測準確度' },
+                        { icon: '🏆', label: '榮譽', value: '國內外獎項', desc: 'SCI期刊發表' }
+                    ],
+                    problem: { label: '但使用率', value: '< 50人次/月', icon: '📉' }
+                },
+                questions: [
+                    {
+                        id: 'q2_1',
+                        question: '如果你是廖家德醫師，剛接下這個AI轉型專案，看到這個數據，你的第一個反應是什麼？',
+                        placeholder: '描述你的第一反應...',
+                        referenceAnswer: `【可能的反應】
+
+• 會想去問使用者為什麼不用
+• 震驚、挫折
+• 懷疑系統是不是有問題
+• 想知道為什麼會這樣
+• 覺得是不是宣傳不夠
+
+💡 廖醫師確實很挫折，但他做了一件很重要的事：他沒有急著改系統，也沒有加強宣傳，而是開始「調查」。`
+                    },
+                    {
+                        id: 'q2_2',
+                        question: '請找出「為什麼臨床人員不使用AI工具」的可能原因（至少3項）',
+                        placeholder: '列出你認為的原因...',
+                        multiline: true,
+                        referenceAnswer: `【可能的原因】
+
+1️⃣ 只有預警，沒有建議行動
+「胸腔內科陳醫師說，就算AI預測病人可能會再住院，他也不知道能做什麼。現在床位吃緊，觀察室常常客滿，頂多做一下衛教。」
+
+2️⃣ 提供風險值，但沒有決策支援
+「急診室醫師覺得被動式的風險預警對第一線根本沒幫上忙。他們想要的是『能怎麼做』的建議，不是『高風險』的警示。」
+
+3️⃣ 害怕醫療糾紛，擔心責任歸屬
+「心臟科王護理師說她不敢用GAI，因為怕AI錯填一個欄位，出事後她要背黑鍋。」
+
+4️⃣ 沒有真正減輕工作負擔
+「急診室張醫師說，AI再準也不能幫他寫病歷，每天交班、看完診就已經半夜了。」
+
+5️⃣ 溝通不足，不知道有這個工具
+「大部分臨床護理師說根本不知道醫院有開發這些AI預測模型。」
+
+6️⃣ 增加工作流程，而非簡化
+「除了對使用者不友善，反而加重了現有流程的負擔。」`
+                    }
+                ]
+            },
+            {
+                id: 'problem_analysis',
+                title: '問題分析框架',
+                icon: '📊',
+                type: 'problem_framework',
+                problemCategories: [
+                    {
+                        type: '價值問題',
+                        icon: '💎',
+                        color: 'red',
+                        summary: '使用者不覺得有用',
+                        items: [
+                            { title: '只有預警沒建議', desc: 'AI告訴你高風險，但不告訴你該怎麼辦' },
+                            { title: '沒減輕工作負擔', desc: 'AI再準也不能幫醫師寫病歷' },
+                            { title: '增加流程負擔', desc: '對使用者不友善，反而加重現有流程' }
+                        ]
+                    },
+                    {
+                        type: '信任問題',
+                        icon: '🛡️',
+                        color: 'amber',
+                        summary: '使用者不敢用',
+                        items: [
+                            { title: '怕背黑鍋', desc: 'AI錯填一個欄位，出事後要自己扛' },
+                            { title: '不敢用AI建議', desc: '擔心醫療糾紛和責任歸屬' }
+                        ]
+                    },
+                    {
+                        type: '認知問題',
+                        icon: '👁️',
+                        color: 'blue',
+                        summary: '使用者不知道',
+                        items: [
+                            { title: '不知道有工具', desc: '大部分護理師根本不知道有這些AI模型' },
+                            { title: '溝通不足', desc: '推廣和教育訓練不夠' }
+                        ]
+                    }
+                ],
+                questions: [
+                    {
+                        id: 'q3_1',
+                        question: '在你們的公司或組織中，有遇到類似的價值、信任、認知問題嗎？請舉例說明。',
+                        placeholder: '分享你們組織遇到的類似問題...',
+                        multiline: true
+                    }
+                ]
+            },
+            {
+                id: 'root_cause',
+                title: '問題根源',
+                icon: '🎯',
+                type: 'discussion',
+                backgroundType: 'root_cause',
+                backgroundData: {
+                    question: '為什麼會設計出一個「不覺得有用、不敢用、不知道」的系統？'
+                },
+                questions: [
+                    {
+                        id: 'q3b_1',
+                        question: '這32套AI工具，是誰決定要開發的？決策過程可能出了什麼問題？',
+                        placeholder: '分析決策過程可能出了什麼問題...',
+                        multiline: true,
+                        referenceAnswer: `【可能的原因】
+
+「是技術團隊決定的吧。」
+
+「是從AI能做什麼出發的，不是從臨床需要什麼出發的。」
+
+「他們沒有問過使用者真正需要什麼。」
+
+「可能是從疾病管理的角度出發，不是從醫護人員的工作流程出發。」`
+                    }
+                ]
+            },
+            {
+                id: 'tech_vs_market',
+                title: '技術推動 vs 需求拉動',
+                icon: '⚖️',
+                type: 'comparison',
+                tableData: {
+                    title: 'AI 1.0失敗的根本原因分析',
+                    headers: ['技術推動 Technology Push', '需求拉動 Market Pull'],
+                    rows: [
+                        { label: '起點', left: '我們能做什麼？', right: '使用者需要什麼？' },
+                        { label: '思維', left: '這技術很先進', right: '這能解決什麼痛點？' },
+                        { label: '指標', left: '準確率90%', right: '能讓我準時下班嗎？' },
+                        { label: '主角', left: '技術、演算法', right: '使用者、工作流程' },
+                        { label: '風險', left: '做出沒人用的東西', right: '可能技術不夠炫' }
+                    ]
+                },
+                summary: `AI 1.0是典型的Technology Push（技術推動）。資訊室說我們可以做敗血症預測，AI中心說我們可以達到90%準確率，於是就做了。但沒有人問：臨床醫師真正需要的是什麼？`,
+                questions: [
+                    {
+                        id: 'q4_1',
+                        question: '你們公司在開發新產品、新系統或新服務時，通常是從「技術可行性」出發，還是從「使用者需求」出發？',
+                        placeholder: '分析你們公司的開發思維...',
+                        multiline: true
+                    }
+                ]
+            },
+            {
+                id: 'field_research',
+                title: '田野調查的重要性',
+                icon: '👁️',
+                type: 'discussion',
+                backgroundType: 'field_research',
+                backgroundData: {
+                    question: '什麼才是臨床人員真正需要的呢？',
+                    action: '廖醫師做了什麼事情來找出真正的需求？',
+                    method: {
+                        duration: '兩天',
+                        time: '早上八點到下班',
+                        activity: '完整跟著一位護理師工作',
+                        detail: '觀察並記錄她從早班到下班的整個工作流程'
+                    },
+                    contrast: [
+                        { icon: '❌', text: '不是開會訪談' },
+                        { icon: '❌', text: '不是發問卷' },
+                        { icon: '✅', text: '跟著工作兩天' }
+                    ],
+                    term: '田野調查 (Field Research)'
+                },
+                questions: [
+                    {
+                        id: 'q5_1',
+                        question: '「開會問需求」和「現場跟著做一天」，會得到一樣的答案嗎？為什麼？',
+                        placeholder: '比較兩種方法的差異...',
+                        referenceAnswer: `【兩種方法的差異】
+
+「開會時大家會講場面話」
+
+「開會時主管在，基層不敢講真話」
+
+「現場才看得到實際的工作細節和痛點」
+
+「很多問題是做了才會發現的」
+
+💡 因為開會可能聽不到真話，因為現場才能看到真實的工作流程，因為很多痛點使用者自己也說不清楚，因為只有觀察才能發現隱藏的問題。`
+                    },
+                    {
+                        id: 'q5_2',
+                        question: '在推動新系統、新服務、新產品時，你們有沒有花一整天以上的時間，完整跟著使用者工作一遍？如果沒有，原因是什麼？',
+                        placeholder: '反思你們的需求調研方法...',
+                        multiline: true,
+                        referenceAnswer: `【常見的回答】
+
+「沒有時間」
+
+「覺得不需要，我們有開需求訪談會議」
+
+「有問卷調查」
+
+「有IT部門或企劃部門會去了解」
+
+「我們有使用者測試」
+
+💡 但這些方法真的能發現隱藏的需求嗎？`
+                    }
+                ]
+            },
+            {
+                id: 'one_click',
+                title: '「一鍵下班」的啟示',
+                icon: '🔑',
+                type: 'discussion',
+                backgroundType: 'one_click',
+                backgroundData: {
+                    intro: '廖醫師從這兩天的觀察中，得到了什麼最重要的答案？',
+                    question: '當他詢問護理師最希望AI能解決什麼問題時，得到一個令人深思的回答：',
+                    answer: '一鍵下班',
+                    meanings: [
+                        { icon: '⏰', label: '時間效益', text: '不要讓我加班' },
+                        { icon: '🔄', label: '操作效益', text: '簡化流程，不要增加步驟' },
+                        { icon: '💎', label: '價值效益', text: '解決我的痛點，不是製造新問題' },
+                        { icon: '❤️', label: '意義效益', text: '讓我把時間花在照顧病人，不是文書作業' }
+                    ]
+                },
+                questions: [
+                    {
+                        id: 'q6_1',
+                        question: '在你們的組織中，員工或客戶有沒有類似「一鍵下班」的隱藏需求？那句話可能是什麼？',
+                        placeholder: '找出你們組織的「一鍵XX」...',
+                        referenceAnswer: `【各產業的「一鍵下班」】
+
+金融業：「我們的客戶常說：『不要再叫我下載APP了。』背後的意思是：你們的線上服務要比臨櫃更簡單，不是更複雜。但我們現在很多功能還是APP做不到，還是要客戶來分行。」
+→ 客戶要的是『方便』，不是『數位化』。數位化只是手段，方便才是目的。
+
+製造業：「我們的作業員常說：『報表做不完。』背後的意思是：系統應該自動產生報表，不是要我一筆一筆輸入數據。但我們現在的MES系統，還是要手動輸入很多資料。」
+→ 他們要的是『自動化』，不是『數位化』。數位化如果還是要人工輸入，那只是把紙本搬到電腦上而已。
+
+零售業：「我們的店長常說：『系統一直跳錯誤。』背後的意思是：系統要穩定，不要在尖峰時段當機。但我們的POS系統在週末客人多的時候常常很慢，店長壓力很大。」
+→ 技術部門可能覺得『只是慢一點』，但對第一線來說，這是『無法做生意』的危機。
+
+醫療業：「我們的醫師常說：『我打字比你的AI聽我講話還快。』背後的意思是：語音辨識如果不夠準確，反而浪費時間修改。」
+→ 這跟奇美醫院一開始遇到的問題一模一樣。個案裡也提到語音系統把『CPR』聽成『洗屁屁』。所以廖醫師後來改變策略，不用語音，改成自動整合IoT數據。`
+                    },
+                    {
+                        id: 'q6_2',
+                        question: '那句話背後代表的真實需求是什麼？你們現在有沒有回應這個需求？',
+                        placeholder: '分析隱藏需求的真正意涵...',
+                        multiline: true
+                    }
+                ]
+            },
+            {
+                id: 'ai_comparison',
+                title: 'AI 1.0 vs AI 2.0 比較（練習）',
+                icon: '🔄',
+                type: 'comparison_exercise',
+                instruction: '請根據個案內容，填寫AI 1.0和AI 2.0的比較表。完成後可到下一頁查看參考答案。',
+                comparisonFields: [
+                    { id: 'design', label: '設計起點', placeholder1: 'AI 1.0 從什麼角度出發？', placeholder2: 'AI 2.0 從什麼角度出發？' },
+                    { id: 'value', label: '核心價值', placeholder1: 'AI 1.0 追求什麼指標？', placeholder2: 'AI 2.0 追求什麼利益？' },
+                    { id: 'user', label: '使用者角色', placeholder1: 'AI 1.0 使用者扮演什麼角色？', placeholder2: 'AI 2.0 使用者扮演什麼角色？' },
+                    { id: 'process', label: '開發流程', placeholder1: 'AI 1.0 是什麼流程？', placeholder2: 'AI 2.0 是什麼流程？' },
+                    { id: 'update', label: '更新頻率', placeholder1: 'AI 1.0 多久更新？', placeholder2: 'AI 2.0 多久更新？' }
+                ]
+            },
+            {
+                id: 'ai_comparison_answer',
+                title: 'AI 1.0 vs AI 2.0 比較（參考答案）',
+                icon: '📋',
+                type: 'answer_sheet',
+                comparisonTable: {
+                    title: 'AI 1.0 vs AI 2.0 完整比較表',
+                    rows: [
+                        { 
+                            aspect: '設計起點', 
+                            ai1: '從疾病/病人出發', 
+                            ai2: '從護理師的一天出發',
+                            highlight: true
+                        },
+                        { 
+                            aspect: '核心價值', 
+                            ai1: '提高準確度 90%（技術指標）', 
+                            ai2: '減少文書時間「一鍵下班」（使用者利益）',
+                            highlight: false
+                        },
+                        { 
+                            aspect: '使用者角色', 
+                            ai1: '被動使用者', 
+                            ai2: '共同開發者',
+                            highlight: true
+                        },
+                        { 
+                            aspect: '開發流程', 
+                            ai1: '單向（技術→臨床）', 
+                            ai2: '循環（臨床↔技術）',
+                            highlight: false
+                        },
+                        { 
+                            aspect: '更新頻率', 
+                            ai1: '開發完上線', 
+                            ai2: '每兩週更新',
+                            highlight: true
+                        }
+                    ]
+                },
+                detailedAnswers: [
+                    {
+                        title: '開發流程詳解',
+                        ai1: '資訊室提取數據 → AI專家訓練模型 → 部署到系統 → 臨床使用。是單向的。',
+                        ai2: '臨床提出需求 → 共同設計 → 快速開發 → 測試回饋 → 修改 → 再測試。是循環的。'
+                    }
+                ]
+            },
+            {
+                id: 'employee_first',
+                title: '從員工出發的策略',
+                icon: '👥',
+                type: 'discussion',
+                backgroundType: 'employee_first',
+                backgroundData: {
+                    context: '奇美醫院的宗旨是「以病人為中心」，這在個案第1頁有寫。',
+                    question: '那為什麼AI 2.0要改成「從員工出發」？',
+                    challenge: '這不是違背醫院宗旨嗎？'
+                },
+                questions: [
+                    {
+                        id: 'q7b_1',
+                        question: '為什麼「從員工出發」反而能讓「病人受益」？請分析這個邏輯。',
+                        placeholder: '分析從員工出發的邏輯...',
+                        multiline: true,
+                        referenceAnswer: `【兩種邏輯的比較】
+
+AI 1.0的邏輯：
+病人需求 → 開發AI工具 → 員工不用 → 失敗 ❌
+
+AI 2.0的邏輯：
+員工痛點 → 開發AI助理 → 員工願意用 → 工作效率提升 → 病人受益 ✅
+
+💡 這是「服務鏈的內部優化」。先讓內部流程順暢，才能提供更好的外部服務。`
+                    }
+                ]
+            },
+            {
+                id: 'pattern',
+                title: '從AI 1.0到AI 2.0的模式',
+                icon: '📈',
+                type: 'discussion',
+                backgroundType: 'pattern',
+                backgroundData: {
+                    question: '從AI 1.0到AI 2.0，有沒有一個pattern（模式）？'
+                },
+                questions: [
+                    {
+                        id: 'q8b_1',
+                        question: '你認為AI 1.0到AI 2.0的轉變，核心的模式是什麼？',
+                        placeholder: '描述這個轉變的核心模式...',
+                        multiline: true,
+                        referenceAnswer: `【轉變的核心模式】
+
+「AI 1.0是技術導向的，AI 2.0是使用者導向的。」
+
+「AI 1.0是一次到位的思維，AI 2.0是持續改進的思維。」
+
+「AI 1.0把使用者當客戶，AI 2.0把使用者當夥伴。」
+
+📊 三大轉變：
+
+1️⃣ 從 Technology-Centric（技術中心）
+   到 Human-Centric（人本中心）
+
+2️⃣ 從 Product Delivery（產品交付）
+   到 Service Co-creation（服務共創）
+
+3️⃣ 從 One-time Development（一次開發）
+   到 Continuous Improvement（持續改善）`
+                    }
+                ]
+            },
+            {
+                id: 'a_plus_nurse',
+                title: 'A+護理師系統成果',
+                icon: '🏆',
+                type: 'result',
+                backgroundType: 'result',
+                backgroundData: {
+                    intro: '快速看一下成果。A+護理師系統到底做了什麼？',
+                    highlight: '這個系統能根據IoT生理數值自動產出護理摘要，將原本20-30分鐘的整理時間縮短至3-5分鐘。'
+                },
+                resultContent: {
+                    title: 'A+護理師系統的功能與成效',
+                    features: [
+                        '自動整合IoT設備的數據，像是血壓、體溫、尿量這些生命徵象',
+                        '自動產生護理摘要，不用手動打字記錄',
+                        '可以快速產生交班報告和轉出病摘'
+                    ],
+                    results: [
+                        { metric: '交班效率提升', value: '6倍', detail: '從20-30分鐘縮短到3-5分鐘' },
+                        { metric: '使用次數', value: '20,000+/月', detail: '第二個月突破' },
+                        { metric: '護理長評價', value: '在醫學評鑑時自豪展示', detail: '說是「A+護理師幫的忙」' }
+                    ],
+                    keyInsight: '回應使用者真實需求的設計：護理師不只要快，還要「有溫度」。如果只是複製貼上，沒有個人化的內容，她們也不會滿意。所以系統要平衡效率和品質。'
+                },
+                questions: [
+                    {
+                        id: 'q10a_1',
+                        question: 'A+護理師的成果，有達到「一鍵下班」的目標嗎？為什麼？',
+                        placeholder: '分析系統是否達成目標...',
+                        multiline: true,
+                        referenceAnswer: `【成果分析】
+
+✅ 達成目標的證據：
+
+• 交班效率是以前的六倍
+• 把20-30分鐘的工作縮短成3-5分鐘，一天可以省很多時間
+• 護理長在醫學評鑑時很自豪地說是「A+護理師幫的忙」，代表她們真的覺得有用
+• 使用次數在第二個月突破20,000人次
+
+💡 這代表系統真的解決了護理師的痛點，不只是技術上的成功，更是使用者體驗上的成功。`
+                    }
+                ]
+            },
+            {
+                id: 'change_management',
+                title: '變革管理策略',
+                icon: '🎯',
+                type: 'discussion',
+                backgroundType: 'change_management',
+                backgroundData: {
+                    situation: 'A+系統一開始被「封殺」',
+                    detail: '護理單位禁止使用GAI',
+                    scenario: '如果你是廖醫師，早上來上班，聽到這個消息：',
+                    message: '護理部禁止使用你的系統',
+                    questions: ['你的第一個反應是什麼？', '你會怎麼做？']
+                },
+                questions: [
+                    {
+                        id: 'q10_1',
+                        question: '廖醫師怎麼做？為什麼他不請院長出面施壓？院長明明支持他，下令要求使用，不是更快嗎？',
+                        placeholder: '分析不用權威施壓的原因...',
+                        multiline: true,
+                        referenceAnswer: `【廖醫師的做法】
+
+主動請求出席護理部的月會，一句一句地澄清、傾聽與對話。
+
+💡 為什麼不請院長施壓？
+
+支持「請院長施壓」的觀點：
+「有時候就是需要由上而下的推動，不然基層會一直抗拒。」
+
+支持「自己溝通」的觀點：
+「用命令的，表面上會用，但不會真心使用。陽奉陰違更麻煩。」
+「會產生更大的反彈，以後要推任何東西都會被抗拒。」
+「變革管理要建立信任，不是建立服從。」`
+                    }
+                ]
+            },
+            {
+                id: 'change_forces',
+                title: '變革推動的兩種力量',
+                icon: '⬆️',
+                type: 'change_forces',
+                forces: {
+                    topDown: {
+                        name: 'Top-down（由上而下）',
+                        icon: '⬇️',
+                        color: 'purple',
+                        pros: ['快速', '有權威支持', '資源到位'],
+                        cons: ['容易陽奉陰違', '缺乏承諾', '可能產生反彈'],
+                        timing: '制度化階段、緊急狀況'
+                    },
+                    bottomUp: {
+                        name: 'Bottom-up（由下而上）',
+                        icon: '⬆️',
+                        color: 'green',
+                        pros: ['真正的承諾', '持續性強', '自發推廣'],
+                        cons: ['慢', '初期阻力大', '需要更多時間'],
+                        timing: '文化建立階段、創新專案'
+                    },
+                    bestStrategy: '廖醫師的策略是：先建立信任，再擴大推廣\n\n最佳策略：\n初期用 Bottom-up 建立信任和小勝利\n再用 Top-down 擴大推廣和制度化'
+                }
+            },
+            {
+                id: 'turning_point',
+                title: '轉折點分析',
+                icon: '📈',
+                type: 'discussion',
+                backgroundType: 'turning_point',
+                backgroundData: {
+                    before: '第一個月：被封殺',
+                    after: '第二個月：突破 20,000 人次',
+                    question: '什麼原因造成這個轉折？'
+                },
+                questions: [
+                    {
+                        id: 'q10c_1',
+                        question: '你認為造成這個轉折的關鍵因素是什麼？',
+                        placeholder: '分析轉折的關鍵因素...',
+                        multiline: true,
+                        referenceAnswer: `【轉折的關鍵因素】
+
+1️⃣ 系統真的有用了
+把20-30分鐘的工作縮短成3-5分鐘
+
+2️⃣ 護理長的背書很重要
+在醫學評鑑時自豪地展示，說是「A+護理師幫的忙」
+
+3️⃣ 早期使用者成為推廣者
+把心得分享給其他科室
+
+4️⃣ 有客製化功能
+滿足了不同科室的需求
+
+5️⃣ 使用者看到系統真的有在改進
+覺得被尊重`
+                    }
+                ]
+            },
+            {
+                id: 'seven_steps',
+                title: '廖醫師的變革管理七步策略',
+                icon: '📝',
+                type: 'seven_steps',
+                steps: [
+                    { num: 1, title: '主動溝通，不防禦', desc: '去護理部月會', icon: '💬', color: 'blue' },
+                    { num: 2, title: '承諾改善，給時間', desc: '「給我兩個月」', icon: '🤝', color: 'green' },
+                    { num: 3, title: '共同開發', desc: '讓使用者成為共同開發者', icon: '👥', color: 'purple' },
+                    { num: 4, title: '快速迭代', desc: '每兩週更新', icon: '🔄', color: 'orange' },
+                    { num: 5, title: '傾聽回饋', desc: '每天閱讀使用者意見', icon: '👂', color: 'pink' },
+                    { num: 6, title: '建立標竿', desc: '讓成功案例說話（護理長的背書）', icon: '🏆', color: 'yellow' },
+                    { num: 7, title: '不強制推行', desc: '讓使用者自願採用', icon: '🌱', color: 'teal' }
+                ]
+            },
+            {
+                id: 'practice',
+                title: '實戰演練',
+                icon: '💼',
+                type: 'practice_exercise',
+                scenario: {
+                    role: '公司的專案負責人',
+                    situation: '推動一個新系統已經一個月',
+                    problems: [
+                        { icon: '📉', label: '使用率', value: '只有 15%' },
+                        { icon: '😤', label: '部門主管', value: '抱怨系統難用，要求暫停' },
+                        { icon: '❓', label: '高層態度', value: '開始質疑專案的價值' },
+                        { icon: '📅', label: '時間壓力', value: '下週主管會報要提出對策' }
+                    ]
+                },
+                questions: [
+                    {
+                        id: 'q11_1',
+                        question: '你會先做什麼？（調查？溝通？修改？）請說明具體做法。',
+                        placeholder: '描述你的第一步行動...',
+                        multiline: true
+                    },
+                    {
+                        id: 'q11_2',
+                        question: '在主管會報中，你會怎麼說？請寫出你的報告重點。',
+                        placeholder: '撰寫你的報告內容...',
+                        multiline: true
+                    },
+                    {
+                        id: 'q11_3',
+                        question: '你的三個月行動計畫是什麼？請分月列出。',
+                        placeholder: '第一個月：...\n第二個月：...\n第三個月：...',
+                        multiline: true,
+                        referenceAnswer: `【各種策略參考】
+
+🔷 第1組（保守策略）：
+「我們會先做問卷調查和焦點團體訪談，了解為什麼不用。在主管會報中，我會坦承目前遇到的問題，說明將暫停強制推行，改為試點單位測試。三個月計畫：第一個月深入調查、第二個月改善系統、第三個月重新推廣。」
+→ 教授回應：「很穩健的策略。提醒一點：調查很重要，但要注意時間，不要調查過久而錯失改善時機。」
+
+🔷 第2組（積極策略）：
+「我們會立刻安排與主要抱怨者面對面訪談，找出痛點。在主管會報中，我會承諾兩個月內改善，請高層給我們機會，並說明我們會建立即時回饋機制。三個月計畫：每兩週更新系統，每週報告進度，找到願意配合的標竿單位建立成功案例。」
+→ 教授回應：「很積極的做法，跟奇美的策略很像。關鍵是要確保真的能在兩個月內看到成效。」
+
+🔷 第3組（混合策略）：
+「我們會先找使用率相對高的部門，深入觀察他們為什麼願意用，建立成功案例。同時暫停在抱怨多的部門推廣。在主管會報中，我會報告初步發現的問題和改善方向，說明需要調整策略。三個月計畫：先優化核心功能，在成功部門深化應用，再逐步推廣到其他部門。」
+→ 教授回應：「非常務實的策略。從成功案例出發，這是很聰明的做法。」
+
+🔷 第4組（創新策略）：
+「我們會成立『使用者共創小組』，邀請抱怨最多的人參與改善，把抗拒者變成設計者。在主管會報中，我會說明要改變策略，從『推』改成『拉』，讓使用者主導設計方向。三個月計畫：每月一次共創工作坊，快速迭代，把使用者變成專案的一部分。」
+→ 教授回應：「這個策略最接近奇美的做法，也最有挑戰性。關鍵是要真的放權讓使用者參與，不能只是做做樣子。」`
+                    }
+                ]
+            },
+            {
+                id: 'success_factors',
+                title: '成功關鍵因素',
+                icon: '🏆',
+                type: 'discussion',
+                questions: [
+                    {
+                        id: 'q12_1',
+                        question: '奇美醫院成功了，是因為什麼？是運氣？技術？還是管理？請列出你認為最重要的3-5個成功因素。',
+                        placeholder: '分析成功的關鍵因素...',
+                        multiline: true,
+                        referenceAnswer: `【成功關鍵因素】
+
+• 廖醫師個人的熱情和堅持
+• 院長的支持，由上而下的支持很重要
+• 真的傾聽使用者，而不是做做樣子
+• 快速迭代的文化和機制
+• 把使用者當夥伴，不是當客戶
+• 重新定義了AI的角色，從工具變成夥伴`
+                    }
+                ]
+            },
+            {
+                id: 'takeaway',
+                title: 'Takeaway：學習心得',
+                icon: '📚',
+                type: 'takeaway',
+                quotes: [
+                    { text: 'AI的轉型，不只是技術上的突破，而是一次文化與信任的重建。', source: '奇美醫院' },
+                    { text: '先照顧好你的員工，員工就會照顧好你的客戶。', source: '奇美醫院' }
+                ],
+                transformation: {
+                    title: 'AI角色的轉變',
+                    from: { label: 'AI 1.0', desc: 'AI是工具（Tool）', result: '使用者是被動的' },
+                    to: { label: 'AI 2.0', desc: 'AI是夥伴（Partner）', result: '使用者是主動的' }
+                },
+                takeawayList: [
+                    { icon: '🎯', title: '從使用者痛點出發', desc: '「一鍵下班」比「準確率90%」更重要' },
+                    { icon: '🤝', title: '使用者參與設計', desc: 'Co-creation 比單向交付更有效' },
+                    { icon: '🔄', title: '快速迭代', desc: '持續改善，比一次到位更重要' },
+                    { icon: '💪', title: '先建立信任', desc: '由下而上建立信任，再由上而下擴大推廣' },
+                    { icon: '👁️', title: '現場觀察', desc: '田野調查才能發現真實的痛點' },
+                    { icon: '👂', title: '聆聽回饋', desc: '每天看回饋，每兩週更新' }
+                ],
+                questions: [
+                    {
+                        id: 'q13_1',
+                        question: '從這個個案中，你學到最重要的一件事是什麼？',
+                        placeholder: '寫下你最重要的學習...',
+                        multiline: true
+                    },
+                    {
+                        id: 'q13_2',
+                        question: '回到你的組織，你打算採取什麼行動？請選擇一項並說明具體計畫：',
+                        placeholder: `選項1：田野調查
+→ 去現場觀察一位使用者工作至少半天以上（不是開會，是真的跟著他工作）
+
+選項2：找出「一鍵XX」
+→ 訪談至少3位使用者，問他們最想要的是什麼
+
+選項3：建立回饋機制
+→ 針對一個低使用率的系統或服務，建立使用者即時回饋機制，並承諾快速回應
+
+你選擇哪一項？具體計畫是什麼？`,
+                        multiline: true
+                    }
+                ]
+            }
+        ];
+
+        // 計算全域題號
+        function getGlobalQuestionNumber(sectionIndex, questionIndex) {
+            let count = 0;
+            for (let i = 0; i < sectionIndex; i++) {
+                const s = sections[i];
+                if (s.questions) {
+                    count += s.questions.length;
+                }
+                if (s.type === 'comparison_exercise' && s.comparisonFields) {
+                    count += 1; // 比較練習算一題
+                }
+            }
+            return count + questionIndex + 1;
+        }
+
+        // 主應用程式
+        function App() {
+            const [answers, setAnswers] = useState({});
+            const [currentSection, setCurrentSection] = useState(0);
+            const [studentInfo, setStudentInfo] = useState({ name: '', group: '', date: new Date().toLocaleDateString('zh-TW') });
+            const [showExport, setShowExport] = useState(false);
+            const [openHints, setOpenHints] = useState({});
+            const mainRef = useRef(null);
+            
+            // 計算進度
+            const totalQuestions = sections.reduce((acc, s) => {
+                let count = 0;
+                if (s.questions) {
+                    count += s.questions.length;
+                }
+                if (s.type === 'comparison_exercise' && s.comparisonFields) {
+                    count += 1;
+                }
+                return acc + count;
+            }, 0);
+            
+            const answeredQuestions = Object.keys(answers).filter(k => answers[k] && answers[k].trim()).length;
+            const progress = Math.round((answeredQuestions / totalQuestions) * 100);
+
+            const handleAnswerChange = (questionId, value) => {
+                setAnswers(prev => ({ ...prev, [questionId]: value }));
+            };
+
+            const toggleHint = (questionId) => {
+                setOpenHints(prev => ({ ...prev, [questionId]: !prev[questionId] }));
+            };
+
+            const handleSectionChange = (idx) => {
+                setCurrentSection(idx);
+                // 滾動到頂部
+                if (mainRef.current) {
+                    mainRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            };
+
+            const exportToFile = () => {
+                let content = `╔════════════════════════════════════════════════════════════════════╗
+║                                                                    ║
+║           奇美醫院個案研討 - 學習檔案                              ║
+║           以『人』為本的AI轉型                                      ║
+║                                                                    ║
+╚════════════════════════════════════════════════════════════════════╝
+
+════════════════════════════════════════════════════════════════════
+【基本資料】
+════════════════════════════════════════════════════════════════════
+  姓名/學號：${studentInfo.name || '(未填寫)'}
+  組別：${studentInfo.group || '(未填寫)'}
+  日期：${studentInfo.date}
+  完成度：${progress}%
+
+`;
+                let globalQ = 0;
+                sections.forEach((section, idx) => {
+                    content += `\n${'═'.repeat(68)}\n`;
+                    content += `【${idx + 1}. ${section.icon} ${section.title}】\n`;
+                    content += `${'═'.repeat(68)}\n`;
+                    
+                    if (section.content) {
+                        content += `\n📋 重點內容：\n${'-'.repeat(40)}\n${section.content}\n`;
+                    }
+
+                    if (section.comparisonTable) {
+                        content += `\n📊 ${section.comparisonTable.title}\n${'-'.repeat(40)}\n`;
+                        content += `| 面向 | AI 1.0 | AI 2.0 |\n`;
+                        content += `|------|--------|--------|\n`;
+                        section.comparisonTable.rows.forEach(row => {
+                            content += `| ${row.aspect} | ${row.ai1} | ${row.ai2} |\n`;
+                        });
+                    }
+
+                    if (section.type === 'comparison_exercise' && section.comparisonFields) {
+                        globalQ++;
+                        content += `\n${'─'.repeat(50)}\n`;
+                        content += `❓ 第 ${globalQ} 題：AI 1.0 vs AI 2.0 比較\n\n`;
+                        section.comparisonFields.forEach(field => {
+                            content += `【${field.label}】\n`;
+                            content += `  AI 1.0：${answers[`${field.id}_1`] || '(未作答)'}\n`;
+                            content += `  AI 2.0：${answers[`${field.id}_2`] || '(未作答)'}\n\n`;
+                        });
+                    }
+                    
+                    if (section.questions) {
+                        section.questions.forEach((q, qIdx) => {
+                            globalQ++;
+                            content += `\n${'─'.repeat(50)}\n`;
+                            content += `❓ 第 ${globalQ} 題：${q.question}\n\n`;
+                            content += `💡 我的回答：\n${answers[q.id] || '(未作答)'}\n`;
+                        });
+                    }
+                });
+
+                content += `\n\n${'═'.repeat(68)}
+【個案核心啟示】
+${'═'.repeat(68)}
+
+  ✨「AI的轉型，不只是技術上的突破，
+      而是一次文化與信任的重建。」
+
+  ✨「先照顧好你的員工，
+      員工就會照顧好你的客戶。」
+
+  ✨ AI 1.0：AI是工具（Tool）→ 使用者是被動的
+     AI 2.0：AI是夥伴（Partner）→ 使用者是主動的
+
+${'═'.repeat(68)}
+學習檔案生成時間：${new Date().toLocaleString('zh-TW')}
+${'═'.repeat(68)}
+`;
+
+                const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `奇美醫院個案_學習檔案_${studentInfo.name || '學員'}_${new Date().toISOString().split('T')[0]}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            };
+
+            return (
+                <div className="flex min-h-screen">
+                    {/* 側邊導航 */}
+                    <nav className="w-80 gradient-nav text-white fixed h-full overflow-y-auto shadow-2xl">
+                        <div className="p-6">
+                            <div className="text-center mb-6 pb-6 border-b border-white/20">
+                                <div className="text-4xl mb-3">🏥</div>
+                                <h1 className="text-xl font-bold mb-1">奇美醫院個案研討</h1>
+                                <p className="text-sm opacity-80">以『人』為本的AI轉型</p>
+                                <div className="mt-3">
+                                    <span className="bg-gradient-to-r from-yellow-400 to-orange-400 text-gray-900 text-xs font-bold px-4 py-1.5 rounded-full shadow-lg">
+                                        📚 學生版
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div className="bg-white/10 rounded-xl p-4 mb-6 backdrop-blur">
+                                <p className="text-xs opacity-70 mb-2">👤 學員資訊</p>
+                                <input
+                                    type="text"
+                                    placeholder="姓名/學號"
+                                    value={studentInfo.name}
+                                    onChange={(e) => setStudentInfo({...studentInfo, name: e.target.value})}
+                                    className="w-full bg-white/20 rounded-lg px-4 py-2.5 text-sm placeholder-white/60 mb-2 border border-white/10 focus:border-white/40 focus:outline-none transition"
+                                />
+                                <input
+                                    type="text"
+                                    placeholder="組別（如：第1組）"
+                                    value={studentInfo.group}
+                                    onChange={(e) => setStudentInfo({...studentInfo, group: e.target.value})}
+                                    className="w-full bg-white/20 rounded-lg px-4 py-2.5 text-sm placeholder-white/60 border border-white/10 focus:border-white/40 focus:outline-none transition"
+                                />
+                            </div>
+                            
+                            <div className="mb-6 bg-white/10 rounded-xl p-4">
+                                <div className="flex justify-between text-sm mb-2">
+                                    <span className="opacity-70">📊 完成進度</span>
+                                    <span className="font-bold text-green-300">{progress}%</span>
+                                </div>
+                                <div className="h-3 bg-white/20 rounded-full overflow-hidden">
+                                    <div 
+                                        className="h-full progress-bar rounded-full"
+                                        style={{ width: `${progress}%` }}
+                                    />
+                                </div>
+                                <p className="text-xs opacity-60 mt-2">已回答 {answeredQuestions} / {totalQuestions} 題</p>
+                            </div>
+                            
+                            <div className="mb-6">
+                                <p className="text-xs opacity-70 mb-3 px-2">📑 討論章節</p>
+                                <ul className="space-y-1 max-h-[40vh] overflow-y-auto pr-2">
+                                    {sections.map((section, idx) => (
+                                        <li key={section.id}>
+                                            <button
+                                                onClick={() => handleSectionChange(idx)}
+                                                className={`nav-item w-full text-left px-3 py-2.5 rounded-lg text-sm flex items-center gap-3 ${currentSection === idx ? 'active' : ''}`}
+                                            >
+                                                <span className="text-lg">{section.icon}</span>
+                                                <span className="truncate flex-1">{section.title}</span>
+                                                {currentSection === idx && <span className="text-green-300">●</span>}
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                            
+                            <button
+                                onClick={() => setShowExport(true)}
+                                className="w-full bg-gradient-to-r from-green-400 to-emerald-500 text-white font-bold py-4 rounded-xl hover:from-green-500 hover:to-emerald-600 transition shadow-lg flex items-center justify-center gap-3"
+                            >
+                                <span className="text-xl">📥</span>
+                                <span>儲存學習檔案</span>
+                            </button>
+                        </div>
+                    </nav>
+                    
+                    <main ref={mainRef} className="ml-80 flex-1 p-8 pb-20 overflow-y-auto h-screen scroll-smooth">
+                        <div className="max-w-4xl mx-auto">
+                            <SectionContent 
+                                section={sections[currentSection]}
+                                sectionIndex={currentSection}
+                                answers={answers}
+                                onAnswerChange={handleAnswerChange}
+                                openHints={openHints}
+                                toggleHint={toggleHint}
+                            />
+                            
+                            <div className="flex justify-between mt-10 pt-8 border-t border-gray-200">
+                                <button
+                                    onClick={() => handleSectionChange(Math.max(0, currentSection - 1))}
+                                    disabled={currentSection === 0}
+                                    className="px-8 py-4 rounded-xl bg-white shadow-md hover:shadow-lg disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-3 font-medium"
+                                >
+                                    <span className="text-xl">←</span> 上一節
+                                </button>
+                                <div className="flex items-center gap-2 text-gray-400">
+                                    {sections.map((_, idx) => (
+                                        <button
+                                            key={idx}
+                                            onClick={() => handleSectionChange(idx)}
+                                            className={`w-2.5 h-2.5 rounded-full transition ${currentSection === idx ? 'bg-primary w-8' : 'bg-gray-300 hover:bg-gray-400'}`}
+                                        />
+                                    ))}
+                                </div>
+                                <button
+                                    onClick={() => handleSectionChange(Math.min(sections.length - 1, currentSection + 1))}
+                                    disabled={currentSection === sections.length - 1}
+                                    className="px-8 py-4 rounded-xl bg-gradient-to-r from-primary to-secondary text-white shadow-md hover:shadow-lg disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-3 font-medium"
+                                >
+                                    下一節 <span className="text-xl">→</span>
+                                </button>
+                            </div>
+                        </div>
+                    </main>
+                    
+                    {showExport && (
+                        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 backdrop-blur-sm">
+                            <div className="bg-white rounded-3xl p-8 max-w-md w-full mx-4 fade-in shadow-2xl">
+                                <div className="text-center mb-6">
+                                    <div className="text-5xl mb-4">📥</div>
+                                    <h3 className="text-2xl font-bold text-gray-800">儲存學習檔案</h3>
+                                </div>
+                                <p className="text-gray-600 mb-6 text-center">
+                                    將匯出您的所有回答作為學習紀錄檔案（.txt格式）
+                                </p>
+                                <div className="bg-gradient-to-r from-blue-50 to-green-50 rounded-xl p-5 mb-6">
+                                    <div className="flex justify-between items-center mb-3">
+                                        <span className="text-gray-600">完成進度</span>
+                                        <span className="text-2xl font-bold text-primary">{progress}%</span>
+                                    </div>
+                                    <div className="h-3 bg-white rounded-full overflow-hidden shadow-inner">
+                                        <div className="h-full progress-bar rounded-full" style={{ width: `${progress}%` }} />
+                                    </div>
+                                    <p className="text-sm text-gray-500 mt-3 text-center">已回答 {answeredQuestions} / {totalQuestions} 題</p>
+                                </div>
+                                <div className="flex gap-4">
+                                    <button
+                                        onClick={() => setShowExport(false)}
+                                        className="flex-1 px-6 py-4 rounded-xl border-2 border-gray-200 hover:bg-gray-50 transition font-medium"
+                                    >
+                                        取消
+                                    </button>
+                                    <button
+                                        onClick={() => { exportToFile(); setShowExport(false); }}
+                                        className="flex-1 px-6 py-4 rounded-xl bg-gradient-to-r from-primary to-secondary text-white hover:opacity-90 transition font-medium shadow-lg"
+                                    >
+                                        確認下載
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // 各種背景說明元件
+        function AIFailureBackground({ data }) {
+            return (
+                <div className="data-highlight-card rounded-2xl p-8 mb-8 text-white shadow-xl">
+                    <h4 className="text-xl font-bold text-center mb-6">{data.title}</h4>
+                    <div className="grid grid-cols-3 gap-4 mb-6">
+                        {data.stats.map((stat, idx) => (
+                            <div key={idx} className="stat-box rounded-xl p-4 text-center">
+                                <span className="text-3xl block mb-2">{stat.icon}</span>
+                                <div className="text-2xl font-bold text-green-400">{stat.value}</div>
+                                <div className="text-sm opacity-80">{stat.label}</div>
+                                <div className="text-xs opacity-60 mt-1">{stat.desc}</div>
+                            </div>
+                        ))}
+                    </div>
+                    <div className="bg-red-500/30 rounded-xl p-6 text-center border-2 border-red-400/50">
+                        <span className="text-4xl block mb-2">{data.problem.icon}</span>
+                        <div className="text-sm opacity-80">{data.problem.label}</div>
+                        <div className="text-4xl font-bold text-red-300 pulse">{data.problem.value}</div>
+                    </div>
+                </div>
+            );
+        }
+
+        function FieldResearchBackground({ data }) {
+            return (
+                <div className="field-research-card rounded-2xl p-8 mb-8 text-white shadow-xl">
+                    <div className="text-center mb-6">
+                        <h4 className="text-xl font-bold mb-2">{data.question}</h4>
+                        <p className="opacity-90">{data.action}</p>
+                    </div>
+                    
+                    <div className="bg-white/20 rounded-xl p-6 mb-6 backdrop-blur">
+                        <div className="grid grid-cols-2 gap-4 text-center">
+                            <div>
+                                <div className="text-4xl font-bold">{data.method.duration}</div>
+                                <div className="text-sm opacity-80">觀察時間</div>
+                            </div>
+                            <div>
+                                <div className="text-lg font-bold">{data.method.time}</div>
+                                <div className="text-sm opacity-80">每天時段</div>
+                            </div>
+                        </div>
+                        <div className="mt-4 text-center">
+                            <p className="font-medium">{data.method.activity}</p>
+                            <p className="text-sm opacity-80 mt-1">{data.method.detail}</p>
+                        </div>
+                    </div>
+
+                    <div className="flex justify-center gap-4 mb-4">
+                        {data.contrast.map((item, idx) => (
+                            <div key={idx} className={`px-4 py-2 rounded-full ${item.icon === '✅' ? 'bg-white/30' : 'bg-white/10'}`}>
+                                <span className="mr-2">{item.icon}</span>
+                                <span>{item.text}</span>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="text-center">
+                        <span className="bg-white text-green-700 px-6 py-2 rounded-full font-bold text-lg">
+                            📚 {data.term}
+                        </span>
+                    </div>
+                </div>
+            );
+        }
+
+        function OneClickBackground({ data }) {
+            return (
+                <div className="one-click-card rounded-2xl p-8 mb-8 text-white shadow-xl">
+                    <div className="text-center mb-6">
+                        <p className="opacity-90 mb-4">{data.intro}</p>
+                        <p className="text-lg">{data.question}</p>
+                    </div>
+
+                    <div className="bg-white rounded-2xl p-8 text-center mb-6 shadow-lg">
+                        <div className="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-600 to-red-600">
+                            「{data.answer}」
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                        {data.meanings.map((meaning, idx) => (
+                            <div key={idx} className="bg-white/20 rounded-xl p-4 backdrop-blur">
+                                <div className="flex items-center gap-3">
+                                    <span className="text-2xl">{meaning.icon}</span>
+                                    <div>
+                                        <div className="font-bold">{meaning.label}</div>
+                                        <div className="text-sm opacity-90">{meaning.text}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        function RootCauseBackground({ data }) {
+            return (
+                <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-8 mb-8 text-white shadow-xl">
+                    <div className="text-center">
+                        <span className="text-5xl mb-4 block">🤔</span>
+                        <h4 className="text-xl font-bold">{data.question}</h4>
+                    </div>
+                </div>
+            );
+        }
+
+        function EmployeeFirstBackground({ data }) {
+            return (
+                <div className="employee-first-card rounded-2xl p-8 mb-8 text-white shadow-xl">
+                    <div className="bg-white/20 rounded-xl p-4 mb-6 backdrop-blur">
+                        <p className="text-center">{data.context}</p>
+                    </div>
+                    <div className="text-center mb-4">
+                        <h4 className="text-2xl font-bold mb-2">{data.question}</h4>
+                        <div className="inline-block bg-red-500/30 border-2 border-red-300 rounded-full px-6 py-2">
+                            <span className="text-xl">⚠️</span>
+                            <span className="ml-2 font-bold">{data.challenge}</span>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function PatternBackground({ data }) {
+            return (
+                <div className="pattern-card rounded-2xl p-8 mb-8 text-white shadow-xl">
+                    <div className="text-center">
+                        <h4 className="text-xl font-bold">{data.question}</h4>
+                    </div>
+                </div>
+            );
+        }
+
+        function ResultBackground({ data }) {
+            return (
+                <div className="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-8 mb-8 text-white shadow-xl">
+                    <div className="text-center mb-4">
+                        <span className="text-4xl mb-2 block">🎉</span>
+                        <p className="opacity-90">{data.intro}</p>
+                    </div>
+                    <div className="bg-white/20 rounded-xl p-6 backdrop-blur">
+                        <p className="text-center text-lg font-medium">{data.highlight}</p>
+                    </div>
+                </div>
+            );
+        }
+
+        function ChangeManagementBackground({ data }) {
+            return (
+                <div className="change-mgmt-card rounded-2xl p-8 mb-8 text-white shadow-xl">
+                    <div className="text-center mb-6">
+                        <div className="inline-block bg-black/20 rounded-full px-6 py-2 mb-4">
+                            <span className="text-xl">🚫</span>
+                            <span className="ml-2 font-bold">{data.situation}</span>
+                        </div>
+                        <p className="text-lg">{data.detail}</p>
+                    </div>
+
+                    <div className="bg-white/20 rounded-xl p-6 mb-6 backdrop-blur">
+                        <p className="text-center mb-2">{data.scenario}</p>
+                        <div className="bg-red-600/50 rounded-lg p-4 text-center">
+                            <span className="text-2xl font-bold">「{data.message}」</span>
+                        </div>
+                    </div>
+
+                    <div className="flex justify-center gap-4">
+                        {data.questions.map((q, idx) => (
+                            <div key={idx} className="bg-white/10 rounded-full px-4 py-2">
+                                <span className="mr-2">❓</span>
+                                <span>{q}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        function TurningPointBackground({ data }) {
+            return (
+                <div className="turning-point-card rounded-2xl p-8 mb-8 shadow-xl">
+                    <div className="flex items-center justify-center gap-8 mb-6">
+                        <div className="text-center">
+                            <div className="bg-red-100 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-2">
+                                <span className="text-3xl">😰</span>
+                            </div>
+                            <div className="text-red-700 font-bold">{data.before}</div>
+                        </div>
+                        <div className="text-4xl">→</div>
+                        <div className="text-center">
+                            <div className="bg-green-100 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-2">
+                                <span className="text-3xl">🎉</span>
+                            </div>
+                            <div className="text-green-700 font-bold">{data.after}</div>
+                        </div>
+                    </div>
+                    <div className="text-center">
+                        <span className="bg-gray-800 text-white px-6 py-3 rounded-full font-bold text-lg">
+                            🤔 {data.question}
+                        </span>
+                    </div>
+                </div>
+            );
+        }
+
+        // 區塊內容元件
+        function SectionContent({ section, sectionIndex, answers, onAnswerChange, openHints, toggleHint }) {
+            return (
+                <div className="fade-in">
+                    <div className="glass-card rounded-2xl p-8 mb-8 shadow-lg">
+                        <div className="flex items-center gap-5">
+                            <span className="text-5xl icon-bounce">{section.icon}</span>
+                            <div>
+                                <h2 className="text-3xl font-bold text-gray-800">{section.title}</h2>
+                                <p className="text-gray-500 mt-1">第 {sectionIndex + 1} / {sections.length} 節</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {section.id === 'intro' && section.content && (
+                        <div className="info-card rounded-2xl p-8 mb-8 shadow-md">
+                            <h4 className="font-bold text-cyan-800 text-xl mb-4 flex items-center gap-2">
+                                <span>📋</span> 個案背景
+                            </h4>
+                            <div className="text-gray-700 text-lg leading-relaxed whitespace-pre-wrap">
+                                {section.content}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* 各種背景說明 */}
+                    {section.backgroundType === 'ai_failure' && section.backgroundData && (
+                        <AIFailureBackground data={section.backgroundData} />
+                    )}
+
+                    {section.backgroundType === 'field_research' && section.backgroundData && (
+                        <FieldResearchBackground data={section.backgroundData} />
+                    )}
+
+                    {section.backgroundType === 'one_click' && section.backgroundData && (
+                        <OneClickBackground data={section.backgroundData} />
+                    )}
+
+                    {section.backgroundType === 'root_cause' && section.backgroundData && (
+                        <RootCauseBackground data={section.backgroundData} />
+                    )}
+
+                    {section.backgroundType === 'employee_first' && section.backgroundData && (
+                        <EmployeeFirstBackground data={section.backgroundData} />
+                    )}
+
+                    {section.backgroundType === 'pattern' && section.backgroundData && (
+                        <PatternBackground data={section.backgroundData} />
+                    )}
+
+                    {section.backgroundType === 'result' && section.backgroundData && (
+                        <ResultBackground data={section.backgroundData} />
+                    )}
+
+                    {section.backgroundType === 'change_management' && section.backgroundData && (
+                        <ChangeManagementBackground data={section.backgroundData} />
+                    )}
+
+                    {section.backgroundType === 'turning_point' && section.backgroundData && (
+                        <TurningPointBackground data={section.backgroundData} />
+                    )}
+
+                    {/* 問題分析框架 */}
+                    {section.type === 'problem_framework' && section.problemCategories && (
+                        <ProblemFramework categories={section.problemCategories} />
+                    )}
+
+                    {/* 比較表格 */}
+                    {section.type === 'comparison' && section.tableData && (
+                        <ComparisonTable data={section.tableData} summary={section.summary} />
+                    )}
+
+                    {/* 比較練習（十個方塊） */}
+                    {section.type === 'comparison_exercise' && section.comparisonFields && (
+                        <ComparisonExercise 
+                            fields={section.comparisonFields} 
+                            instruction={section.instruction}
+                            answers={answers}
+                            onAnswerChange={onAnswerChange}
+                            sectionIndex={sectionIndex}
+                        />
+                    )}
+
+                    {/* AI比較參考答案 */}
+                    {section.type === 'answer_sheet' && section.comparisonTable && (
+                        <AIComparisonAnswerSheet data={section.comparisonTable} detailedAnswers={section.detailedAnswers} />
+                    )}
+
+                    {/* 變革力量 */}
+                    {section.type === 'change_forces' && section.forces && (
+                        <ChangeForces data={section.forces} />
+                    )}
+
+                    {/* 七步策略 */}
+                    {section.type === 'seven_steps' && section.steps && (
+                        <SevenSteps steps={section.steps} />
+                    )}
+
+                    {/* 實戰演練 */}
+                    {section.type === 'practice_exercise' && section.scenario && (
+                        <PracticeScenario scenario={section.scenario} />
+                    )}
+
+                    {/* Takeaway */}
+                    {section.type === 'takeaway' && (
+                        <TakeawaySection section={section} />
+                    )}
+
+                    {/* 成果展示 */}
+                    {section.resultContent && (
+                        <ResultDisplay data={section.resultContent} />
+                    )}
+                    
+                    {section.questions && (
+                        <div className="space-y-8">
+                            {section.questions.map((q, idx) => {
+                                let qNum = getGlobalQuestionNumber(sectionIndex, idx);
+                                if (section.type === 'comparison_exercise') {
+                                    qNum += 1; // 比較練習之後的題目要+1
+                                }
+                                return (
+                                    <QuestionCard 
+                                        key={q.id}
+                                        question={q}
+                                        index={qNum}
+                                        answers={answers}
+                                        onAnswerChange={onAnswerChange}
+                                        isHintOpen={openHints[q.id]}
+                                        onToggleHint={() => toggleHint(q.id)}
+                                    />
+                                );
+                            })}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // 比較練習元件（十個方塊）
+        function ComparisonExercise({ fields, instruction, answers, onAnswerChange, sectionIndex }) {
+            const questionNumber = getGlobalQuestionNumber(sectionIndex, 0);
+            
+            return (
+                <div className="space-y-6">
+                    {instruction && (
+                        <div className="bg-gradient-to-r from-purple-50 to-pink-50 border-l-4 border-purple-500 rounded-r-2xl p-6">
+                            <p className="text-purple-800 font-medium text-lg">{instruction}</p>
+                        </div>
+                    )}
+
+                    <div className="section-card glass-card rounded-2xl p-8 shadow-lg">
+                        <h3 className="font-bold text-xl mb-6 flex items-start gap-4">
+                            <span className="bg-gradient-to-br from-primary to-secondary text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg flex-shrink-0 shadow-md">{questionNumber}</span>
+                            <span className="text-gray-800 pt-1">請比較 AI 1.0 和 AI 2.0 在以下五個面向的差異</span>
+                        </h3>
+
+                        <div className="ml-14 space-y-6">
+                            {fields.map((field, idx) => (
+                                <div key={field.id} className="bg-gray-50 rounded-xl p-5">
+                                    <h4 className="font-bold text-gray-700 mb-4 flex items-center gap-2">
+                                        <span className="bg-gray-200 text-gray-600 w-6 h-6 rounded-full flex items-center justify-center text-sm">{idx + 1}</span>
+                                        {field.label}
+                                    </h4>
+                                    <div className="grid md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-sm font-medium text-red-600 mb-2">❌ AI 1.0</label>
+                                            <input
+                                                type="text"
+                                                value={answers[`${field.id}_1`] || ''}
+                                                onChange={(e) => onAnswerChange(`${field.id}_1`, e.target.value)}
+                                                placeholder={field.placeholder1}
+                                                className="answer-input w-full border-2 border-red-200 rounded-lg p-3 text-base bg-white focus:border-red-400"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-blue-600 mb-2">✅ AI 2.0</label>
+                                            <input
+                                                type="text"
+                                                value={answers[`${field.id}_2`] || ''}
+                                                onChange={(e) => onAnswerChange(`${field.id}_2`, e.target.value)}
+                                                placeholder={field.placeholder2}
+                                                className="answer-input w-full border-2 border-blue-200 rounded-lg p-3 text-base bg-white focus:border-blue-400"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // 問題分析框架元件
+        function ProblemFramework({ categories }) {
+            const colorMap = {
+                red: { bg: 'from-red-500 to-pink-500', light: 'bg-red-50', border: 'border-red-200', text: 'text-red-700' },
+                amber: { bg: 'from-amber-500 to-orange-500', light: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-700' },
+                blue: { bg: 'from-blue-500 to-cyan-500', light: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-700' }
+            };
+
+            return (
+                <div className="mb-8">
+                    <div className="glass-card rounded-2xl p-8 shadow-lg">
+                        <h4 className="font-bold text-gray-800 text-2xl mb-6 text-center">AI 1.0 失敗的三大問題類型</h4>
+                        <div className="grid md:grid-cols-3 gap-6">
+                            {categories.map((cat, idx) => {
+                                const colors = colorMap[cat.color];
+                                return (
+                                    <div key={idx} className={`rounded-2xl overflow-hidden shadow-lg ${colors.light} ${colors.border} border-2`}>
+                                        <div className={`bg-gradient-to-r ${colors.bg} p-4 text-white text-center`}>
+                                            <span className="text-3xl mb-2 block">{cat.icon}</span>
+                                            <h5 className="font-bold text-lg">{cat.type}</h5>
+                                            <p className="text-sm opacity-90">{cat.summary}</p>
+                                        </div>
+                                        <div className="p-4 space-y-3">
+                                            {cat.items.map((item, iIdx) => (
+                                                <div key={iIdx} className="bg-white rounded-lg p-3 shadow-sm">
+                                                    <p className={`font-bold ${colors.text} text-sm`}>{item.title}</p>
+                                                    <p className="text-gray-600 text-xs mt-1">{item.desc}</p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // 變革力量元件
+        function ChangeForces({ data }) {
+            return (
+                <div className="mb-8 space-y-6">
+                    <div className="glass-card rounded-2xl p-8 shadow-lg">
+                        <h4 className="font-bold text-gray-800 text-2xl mb-6 text-center">變革推動的兩種力量</h4>
+                        <div className="grid md:grid-cols-2 gap-6">
+                            {/* Top-down */}
+                            <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-2xl p-6 border-2 border-purple-200">
+                                <div className="text-center mb-4">
+                                    <span className="text-4xl">{data.topDown.icon}</span>
+                                    <h5 className="font-bold text-purple-700 text-xl mt-2">{data.topDown.name}</h5>
+                                </div>
+                                <div className="space-y-4">
+                                    <div>
+                                        <h6 className="font-bold text-green-600 text-sm mb-2">✅ 優點</h6>
+                                        <div className="flex flex-wrap gap-2">
+                                            {data.topDown.pros.map((pro, idx) => (
+                                                <span key={idx} className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">{pro}</span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h6 className="font-bold text-red-600 text-sm mb-2">❌ 缺點</h6>
+                                        <div className="flex flex-wrap gap-2">
+                                            {data.topDown.cons.map((con, idx) => (
+                                                <span key={idx} className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm">{con}</span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <div className="bg-purple-100 rounded-lg p-3">
+                                        <p className="text-purple-700 text-sm"><strong>適用時機：</strong>{data.topDown.timing}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Bottom-up */}
+                            <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-6 border-2 border-green-200">
+                                <div className="text-center mb-4">
+                                    <span className="text-4xl">{data.bottomUp.icon}</span>
+                                    <h5 className="font-bold text-green-700 text-xl mt-2">{data.bottomUp.name}</h5>
+                                </div>
+                                <div className="space-y-4">
+                                    <div>
+                                        <h6 className="font-bold text-green-600 text-sm mb-2">✅ 優點</h6>
+                                        <div className="flex flex-wrap gap-2">
+                                            {data.bottomUp.pros.map((pro, idx) => (
+                                                <span key={idx} className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm">{pro}</span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h6 className="font-bold text-red-600 text-sm mb-2">❌ 缺點</h6>
+                                        <div className="flex flex-wrap gap-2">
+                                            {data.bottomUp.cons.map((con, idx) => (
+                                                <span key={idx} className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm">{con}</span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <div className="bg-green-100 rounded-lg p-3">
+                                        <p className="text-green-700 text-sm"><strong>適用時機：</strong>{data.bottomUp.timing}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* 最佳策略 */}
+                    <div className="quote-box rounded-2xl p-6 shadow-md">
+                        <h5 className="font-bold text-gray-800 text-lg mb-3 flex items-center gap-2">
+                            <span>💡</span> 最佳策略
+                        </h5>
+                        <pre className="whitespace-pre-wrap text-gray-700 font-sans text-base leading-relaxed relative z-10">{data.bestStrategy}</pre>
+                    </div>
+                </div>
+            );
+        }
+
+        // 七步策略元件
+        function SevenSteps({ steps }) {
+            const colorMap = {
+                blue: 'from-blue-500 to-blue-600',
+                green: 'from-green-500 to-green-600',
+                purple: 'from-purple-500 to-purple-600',
+                orange: 'from-orange-500 to-orange-600',
+                pink: 'from-pink-500 to-pink-600',
+                yellow: 'from-yellow-500 to-yellow-600',
+                teal: 'from-teal-500 to-teal-600'
+            };
+
+            return (
+                <div className="mb-8">
+                    <div className="glass-card rounded-2xl p-8 shadow-lg">
+                        <h4 className="font-bold text-gray-800 text-2xl mb-8 text-center">廖醫師的變革管理七步策略</h4>
+                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {steps.map((step, idx) => (
+                                <div key={idx} className={`step-card bg-gradient-to-br ${colorMap[step.color]} rounded-2xl p-5 text-white shadow-lg ${idx === 6 ? 'md:col-span-2 lg:col-span-1' : ''}`}>
+                                    <div className="flex items-start gap-4">
+                                        <div className="bg-white/20 rounded-full w-12 h-12 flex items-center justify-center flex-shrink-0">
+                                            <span className="text-2xl">{step.icon}</span>
+                                        </div>
+                                        <div>
+                                            <div className="flex items-center gap-2 mb-1">
+                                                <span className="bg-white/30 px-2 py-0.5 rounded text-sm font-bold">Step {step.num}</span>
+                                            </div>
+                                            <h5 className="font-bold text-lg">{step.title}</h5>
+                                            <p className="text-white/80 text-sm mt-1">{step.desc}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // 實戰演練情境元件
+        function PracticeScenario({ scenario }) {
+            return (
+                <div className="mb-8">
+                    <div className="scenario-card rounded-2xl p-8 text-white shadow-xl">
+                        <div className="text-center mb-6">
+                            <span className="text-5xl mb-4 block">🎭</span>
+                            <h4 className="text-2xl font-bold">情境設定</h4>
+                        </div>
+                        
+                        <div className="bg-white/10 rounded-xl p-6 mb-6 backdrop-blur">
+                            <p className="text-center text-lg">
+                                你是<span className="font-bold text-yellow-300">「{scenario.role}」</span>，
+                                <span className="font-bold text-yellow-300">{scenario.situation}</span>
+                            </p>
+                        </div>
+
+                        <h5 className="text-lg font-bold mb-4 text-center">📊 目前現狀</h5>
+                        <div className="grid grid-cols-2 gap-4">
+                            {scenario.problems.map((problem, idx) => (
+                                <div key={idx} className="status-item rounded-xl p-4 text-center">
+                                    <span className="text-2xl block mb-2">{problem.icon}</span>
+                                    <p className="text-sm opacity-80">{problem.label}</p>
+                                    <p className="font-bold text-lg">{problem.value}</p>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="mt-6 text-center">
+                            <div className="inline-block bg-red-500/30 rounded-full px-6 py-3">
+                                <span className="text-xl">⏰</span>
+                                <span className="ml-2 font-bold">下週的主管會報，你要提出對策！</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Takeaway元件
+        function TakeawaySection({ section }) {
+            return (
+                <div className="space-y-8 mb-8">
+                    {/* 核心金句 */}
+                    <div className="grid md:grid-cols-2 gap-6">
+                        {section.quotes.map((quote, idx) => (
+                            <div key={idx} className="quote-box rounded-2xl p-8 shadow-lg">
+                                <p className="text-gray-800 text-xl font-medium leading-relaxed relative z-10 mb-4">
+                                    「{quote.text}」
+                                </p>
+                                <p className="text-gray-600 text-right">— {quote.source}</p>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* AI角色轉變 */}
+                    <div className="glass-card rounded-2xl p-8 shadow-lg">
+                        <h4 className="font-bold text-gray-800 text-2xl mb-6 text-center">{section.transformation.title}</h4>
+                        <div className="flex flex-col md:flex-row items-center justify-center gap-6">
+                            <div className="bg-gradient-to-br from-red-100 to-pink-100 rounded-2xl p-6 text-center border-2 border-red-200 flex-1 max-w-sm">
+                                <span className="text-4xl mb-3 block">🔧</span>
+                                <h5 className="font-bold text-red-700 text-xl mb-2">{section.transformation.from.label}</h5>
+                                <p className="text-red-600 font-medium">{section.transformation.from.desc}</p>
+                                <p className="text-gray-600 text-sm mt-2">{section.transformation.from.result}</p>
+                            </div>
+                            <div className="text-4xl">→</div>
+                            <div className="bg-gradient-to-br from-blue-100 to-cyan-100 rounded-2xl p-6 text-center border-2 border-blue-200 flex-1 max-w-sm">
+                                <span className="text-4xl mb-3 block">🤝</span>
+                                <h5 className="font-bold text-blue-700 text-xl mb-2">{section.transformation.to.label}</h5>
+                                <p className="text-blue-600 font-medium">{section.transformation.to.desc}</p>
+                                <p className="text-gray-600 text-sm mt-2">{section.transformation.to.result}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* 學習要點 */}
+                    <div className="result-card rounded-2xl p-8 shadow-lg">
+                        <h4 className="font-bold text-green-800 text-2xl mb-6 flex items-center gap-2">
+                            <span>🎯</span> 核心學習要點
+                        </h4>
+                        <div className="grid md:grid-cols-2 gap-4">
+                            {section.takeawayList.map((item, idx) => (
+                                <div key={idx} className="bg-white/60 rounded-xl p-5 flex items-start gap-4 shadow-sm">
+                                    <span className="text-3xl">{item.icon}</span>
+                                    <div>
+                                        <h5 className="font-bold text-gray-800">{item.title}</h5>
+                                        <p className="text-gray-600 text-sm mt-1">{item.desc}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // 比較表格元件
+        function ComparisonTable({ data, summary }) {
+            return (
+                <div className="mb-8">
+                    <div className="glass-card rounded-2xl overflow-hidden shadow-xl">
+                        <div className="comparison-table p-6 text-white text-center">
+                            <h3 className="text-xl font-bold">{data.title}</h3>
+                        </div>
+                        <div className="grid grid-cols-3">
+                            <div className="p-4 bg-gray-100 font-bold text-gray-600 text-center border-b">面向</div>
+                            <div className="p-4 table-header-left text-white font-bold text-center border-b">
+                                {data.headers[0]}
+                            </div>
+                            <div className="p-4 table-header-right text-white font-bold text-center border-b">
+                                {data.headers[1]}
+                            </div>
+                            {data.rows.map((row, idx) => (
+                                <React.Fragment key={idx}>
+                                    <div className={`p-5 font-bold text-gray-700 border-b flex items-center justify-center ${idx % 2 === 0 ? 'bg-gray-50' : 'bg-white'}`}>
+                                        {row.label}
+                                    </div>
+                                    <div className={`p-5 text-center border-b ${idx % 2 === 0 ? 'bg-red-50' : 'bg-white'}`}>
+                                        <span className="text-red-700 font-medium">{row.left}</span>
+                                    </div>
+                                    <div className={`p-5 text-center border-b ${idx % 2 === 0 ? 'bg-blue-50' : 'bg-white'}`}>
+                                        <span className="text-blue-700 font-medium">{row.right}</span>
+                                    </div>
+                                </React.Fragment>
+                            ))}
+                        </div>
+                    </div>
+                    {summary && (
+                        <div className="quote-box rounded-2xl p-8 mt-6 shadow-md">
+                            <p className="text-gray-800 text-lg leading-relaxed relative z-10">{summary}</p>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // AI比較參考答案元件
+        function AIComparisonAnswerSheet({ data, detailedAnswers }) {
+            return (
+                <div className="space-y-8">
+                    <div className="answer-card rounded-2xl p-8 shadow-md">
+                        <h4 className="font-bold text-purple-800 text-2xl mb-6 flex items-center gap-3">
+                            <span>📊</span> {data.title}
+                        </h4>
+                        <div className="overflow-hidden rounded-xl shadow-lg">
+                            <table className="w-full comparison-full-table">
+                                <thead>
+                                    <tr>
+                                        <th className="p-4 bg-gradient-to-r from-gray-700 to-gray-800 text-white font-bold text-center w-1/5">
+                                            面向
+                                        </th>
+                                        <th className="p-4 bg-gradient-to-r from-red-500 to-pink-500 text-white font-bold text-center w-2/5">
+                                            <div className="flex items-center justify-center gap-2">
+                                                <span>❌</span> AI 1.0（預測模型）
+                                            </div>
+                                        </th>
+                                        <th className="p-4 bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-bold text-center w-2/5">
+                                            <div className="flex items-center justify-center gap-2">
+                                                <span>✅</span> AI 2.0（A+護理師）
+                                            </div>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {data.rows.map((row, idx) => (
+                                        <tr key={idx} className={row.highlight ? 'bg-yellow-50' : (idx % 2 === 0 ? 'bg-gray-50' : 'bg-white')}>
+                                            <td className="p-5 font-bold text-gray-700 text-center border-t">
+                                                {row.highlight && <span className="mr-2">⭐</span>}
+                                                {row.aspect}
+                                            </td>
+                                            <td className="p-5 text-red-700 border-t">
+                                                <div className="bg-red-50 rounded-lg p-3">
+                                                    {row.ai1}
+                                                </div>
+                                            </td>
+                                            <td className="p-5 text-blue-700 border-t">
+                                                <div className="bg-blue-50 rounded-lg p-3">
+                                                    {row.ai2}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    {detailedAnswers && detailedAnswers.map((item, idx) => (
+                        <div key={idx} className="glass-card rounded-2xl p-8 shadow-md">
+                            <h4 className="font-bold text-gray-800 text-xl mb-6 flex items-center gap-2">
+                                <span>📝</span> {item.title}
+                            </h4>
+                            <div className="grid md:grid-cols-2 gap-6">
+                                <div className="bg-red-50 rounded-xl p-6 border-2 border-red-200">
+                                    <h5 className="font-bold text-red-700 mb-3 flex items-center gap-2">
+                                        <span>❌</span> AI 1.0
+                                    </h5>
+                                    <p className="text-gray-700 leading-relaxed">{item.ai1}</p>
+                                </div>
+                                <div className="bg-blue-50 rounded-xl p-6 border-2 border-blue-200">
+                                    <h5 className="font-bold text-blue-700 mb-3 flex items-center gap-2">
+                                        <span>✅</span> AI 2.0
+                                    </h5>
+                                    <p className="text-gray-700 leading-relaxed">{item.ai2}</p>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+
+                    <div className="quote-box rounded-2xl p-8 shadow-md">
+                        <h4 className="font-bold text-gray-800 text-xl mb-4 flex items-center gap-2">
+                            <span>💡</span> 核心洞察
+                        </h4>
+                        <div className="space-y-4 relative z-10">
+                            <p className="text-gray-800 text-lg leading-relaxed">
+                                從 <span className="font-bold text-red-600">Technology-Centric（技術中心）</span> 
+                                到 <span className="font-bold text-blue-600">Human-Centric（人本中心）</span>
+                            </p>
+                            <p className="text-gray-800 text-lg leading-relaxed">
+                                從 <span className="font-bold text-red-600">Product Delivery（產品交付）</span> 
+                                到 <span className="font-bold text-blue-600">Service Co-creation（服務共創）</span>
+                            </p>
+                            <p className="text-gray-800 text-lg leading-relaxed">
+                                從 <span className="font-bold text-red-600">One-time Development（一次開發）</span> 
+                                到 <span className="font-bold text-blue-600">Continuous Improvement（持續改善）</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // 成果展示元件
+        function ResultDisplay({ data }) {
+            return (
+                <div className="result-card rounded-2xl p-8 mb-8 shadow-md">
+                    <h4 className="font-bold text-green-800 text-2xl mb-6 flex items-center gap-2">
+                        <span>🏆</span> {data.title}
+                    </h4>
+                    
+                    <div className="bg-white/60 rounded-xl p-6 mb-6">
+                        <h5 className="font-bold text-gray-700 mb-4 text-lg">📱 系統功能</h5>
+                        <ul className="space-y-3">
+                            {data.features.map((feature, idx) => (
+                                <li key={idx} className="flex items-start gap-3">
+                                    <span className="text-green-500 font-bold">✓</span>
+                                    <span className="text-gray-700">{feature}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    <div className="grid md:grid-cols-3 gap-4 mb-6">
+                        {data.results.map((result, idx) => (
+                            <div key={idx} className="bg-white rounded-xl p-5 text-center shadow-sm">
+                                <div className="text-3xl font-bold text-green-600 mb-2">{result.value}</div>
+                                <div className="text-gray-700 font-medium mb-1">{result.metric}</div>
+                                <div className="text-sm text-gray-500">{result.detail}</div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="bg-gradient-to-r from-yellow-100 to-orange-100 rounded-xl p-6 border-l-4 border-orange-400">
+                        <h5 className="font-bold text-orange-800 mb-2 flex items-center gap-2">
+                            <span>💡</span> 關鍵洞察
+                        </h5>
+                        <p className="text-gray-700 text-base leading-relaxed">{data.keyInsight}</p>
+                    </div>
+                </div>
+            );
+        }
+
+        // 參考答案內容美化元件
+        function ReferenceAnswerContent({ content }) {
+            // 解析內容並美化顯示
+            const parseContent = (text) => {
+                const lines = text.split('\n');
+                const elements = [];
+                let currentGroup = [];
+                let groupType = null;
+
+                const flushGroup = () => {
+                    if (currentGroup.length > 0) {
+                        if (groupType === 'quotes') {
+                            elements.push(
+                                <div key={elements.length} className="space-y-2 my-3">
+                                    {currentGroup.map((q, i) => (
+                                        <div key={i} className="bg-white/70 rounded-lg p-3 border-l-4 border-amber-400 italic text-gray-700">
+                                            {q}
+                                        </div>
+                                    ))}
+                                </div>
+                            );
+                        } else if (groupType === 'bullets') {
+                            elements.push(
+                                <div key={elements.length} className="space-y-2 my-3">
+                                    {currentGroup.map((b, i) => (
+                                        <div key={i} className="flex items-start gap-3 bg-white/50 rounded-lg p-3">
+                                            <span className="text-emerald-500 font-bold">•</span>
+                                            <span className="text-gray-700">{b}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            );
+                        }
+                        currentGroup = [];
+                        groupType = null;
+                    }
+                };
+
+                lines.forEach((line, idx) => {
+                    const trimmedLine = line.trim();
+                    
+                    // 空行
+                    if (!trimmedLine) {
+                        flushGroup();
+                        return;
+                    }
+
+                    // 主標題 【xxx】
+                    if (trimmedLine.match(/^【.*】$/)) {
+                        flushGroup();
+                        const title = trimmedLine.replace(/[【】]/g, '');
+                        elements.push(
+                            <div key={idx} className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold px-4 py-2 rounded-lg my-4 inline-block shadow-md">
+                                {title}
+                            </div>
+                        );
+                        return;
+                    }
+
+                    // 數字標題 1️⃣ 2️⃣ 等
+                    if (trimmedLine.match(/^[1-9]️⃣/)) {
+                        flushGroup();
+                        const emoji = trimmedLine.match(/^[1-9]️⃣/)[0];
+                        const rest = trimmedLine.replace(/^[1-9]️⃣\s*/, '');
+                        elements.push(
+                            <div key={idx} className="flex items-start gap-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-4 my-3 border border-blue-200">
+                                <span className="text-2xl">{emoji}</span>
+                                <span className="text-gray-800 font-medium pt-1">{rest}</span>
+                            </div>
+                        );
+                        return;
+                    }
+
+                    // 提示 💡
+                    if (trimmedLine.startsWith('💡')) {
+                        flushGroup();
+                        const text = trimmedLine.replace(/^💡\s*/, '');
+                        elements.push(
+                            <div key={idx} className="bg-gradient-to-r from-amber-100 to-yellow-100 rounded-xl p-4 my-4 border border-amber-300 flex items-start gap-3">
+                                <span className="text-2xl">💡</span>
+                                <span className="text-amber-800 font-medium">{text}</span>
+                            </div>
+                        );
+                        return;
+                    }
+
+                    // 箭頭說明 →
+                    if (trimmedLine.startsWith('→')) {
+                        flushGroup();
+                        const text = trimmedLine.replace(/^→\s*/, '');
+                        elements.push(
+                            <div key={idx} className="ml-4 pl-4 border-l-2 border-purple-300 text-purple-700 italic my-2">
+                                → {text}
+                            </div>
+                        );
+                        return;
+                    }
+
+                    // 圖表標記 📊
+                    if (trimmedLine.startsWith('📊')) {
+                        flushGroup();
+                        const text = trimmedLine.replace(/^📊\s*/, '');
+                        elements.push(
+                            <div key={idx} className="bg-gradient-to-r from-purple-100 to-pink-100 rounded-xl p-4 my-4 border border-purple-200 flex items-start gap-3">
+                                <span className="text-2xl">📊</span>
+                                <span className="text-purple-800 font-bold">{text}</span>
+                            </div>
+                        );
+                        return;
+                    }
+
+                    // 策略組 🔷
+                    if (trimmedLine.startsWith('🔷')) {
+                        flushGroup();
+                        const text = trimmedLine.replace(/^🔷\s*/, '');
+                        elements.push(
+                            <div key={idx} className="bg-gradient-to-r from-blue-100 to-cyan-100 rounded-xl p-4 my-3 border border-blue-300">
+                                <div className="flex items-start gap-3">
+                                    <span className="text-xl">🔷</span>
+                                    <span className="text-blue-800 font-medium">{text}</span>
+                                </div>
+                            </div>
+                        );
+                        return;
+                    }
+
+                    // 引言 「xxx」開頭
+                    if (trimmedLine.startsWith('「')) {
+                        if (groupType !== 'quotes') {
+                            flushGroup();
+                            groupType = 'quotes';
+                        }
+                        currentGroup.push(trimmedLine);
+                        return;
+                    }
+
+                    // 列表項目 • 開頭
+                    if (trimmedLine.startsWith('•')) {
+                        if (groupType !== 'bullets') {
+                            flushGroup();
+                            groupType = 'bullets';
+                        }
+                        currentGroup.push(trimmedLine.replace(/^•\s*/, ''));
+                        return;
+                    }
+
+                    // 成功/失敗標記
+                    if (trimmedLine.includes('✅') || trimmedLine.includes('❌')) {
+                        flushGroup();
+                        const isSuccess = trimmedLine.includes('✅');
+                        elements.push(
+                            <div key={idx} className={`rounded-lg p-3 my-2 ${isSuccess ? 'bg-green-50 border border-green-200 text-green-800' : 'bg-red-50 border border-red-200 text-red-800'}`}>
+                                {trimmedLine}
+                            </div>
+                        );
+                        return;
+                    }
+
+                    // 教授回應
+                    if (trimmedLine.includes('教授回應') || trimmedLine.includes('教授：')) {
+                        flushGroup();
+                        elements.push(
+                            <div key={idx} className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg p-3 my-2 border-l-4 border-indigo-400 italic text-indigo-700">
+                                {trimmedLine}
+                            </div>
+                        );
+                        return;
+                    }
+
+                    // 一般文字
+                    flushGroup();
+                    if (trimmedLine) {
+                        elements.push(
+                            <p key={idx} className="text-gray-700 leading-relaxed my-2">{trimmedLine}</p>
+                        );
+                    }
+                });
+
+                flushGroup();
+                return elements;
+            };
+
+            return (
+                <div className="reference-answer-content">
+                    {parseContent(content)}
+                </div>
+            );
+        }
+
+        // 問題卡片元件
+        function QuestionCard({ question, index, answers, onAnswerChange, isHintOpen, onToggleHint }) {
+            return (
+                <div className="section-card glass-card rounded-2xl p-8 shadow-lg">
+                    <h3 className="font-bold text-xl mb-3 flex items-start gap-4">
+                        <span className="bg-gradient-to-br from-primary to-secondary text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg flex-shrink-0 shadow-md">{index}</span>
+                        <span className="text-gray-800 pt-1">{question.question}</span>
+                    </h3>
+                    {question.hint && (
+                        <p className="text-base text-gray-500 mb-4 ml-14 bg-gray-50 rounded-lg p-3">
+                            💡 <span className="font-medium">提示：</span>{question.hint}
+                        </p>
+                    )}
+                    <div className="ml-14">
+                        <textarea
+                            value={answers[question.id] || ''}
+                            onChange={(e) => onAnswerChange(question.id, e.target.value)}
+                            placeholder={question.placeholder}
+                            className={`w-full border-2 border-gray-200 rounded-xl p-5 resize-y text-base bg-white ${question.multiline ? 'min-h-[180px]' : 'min-h-[120px]'}`}
+                        />
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>
